@@ -1,11 +1,88 @@
 {
   "words": [
     {
+      "id": "1798596762958",
+      "en": "mayor",
+      "zh": "市長",
+      "pos": "名詞 (n.)",
+      "ex": ""
+    },
+    {
+      "id": "1798596735726",
+      "en": "Raffle",
+      "zh": "抽獎",
+      "pos": "名詞 (n.)",
+      "ex": "raffle 源自古法語 rafle（原意為「搶奪、橫掃」）raffle ticket（n. 抽獎券、摸彩券）"
+    },
+    {
+      "id": "1798596694700",
+      "en": "budge",
+      "zh": "略微移動；〔態度／立場〕讓步、妥協",
+      "pos": "動詞 (v.)",
+      "ex": "Despite hours of negotiation, the supplier refused to budge on the unit price for the upcoming quarter.（儘管談判了數小時，供應商在下一季的單價上仍拒絕讓步。）"
+    },
+    {
+      "id": "1798596603845",
+      "en": "industrial",
+      "zh": "工業的;產業的",
+      "pos": "形容詞 (adj.)",
+      "ex": "He has an industrial background (= he has worked in industry). 他在業界工作過"
+    },
+    {
+      "id": "1798596573132",
+      "en": "biography",
+      "zh": "傳記",
+      "pos": "名詞 (n.)",
+      "ex": "bio- ＝ 生命、生平-graph- ＝ 書寫、記錄"
+    },
+    {
+      "id": "1798596486470",
+      "en": "greet",
+      "zh": "問候；迎接",
+      "pos": "動詞 (v.)",
+      "ex": "He greeted me at the door."
+    },
+    {
+      "id": "1798596459962",
+      "en": "cast",
+      "zh": "全體演員",
+      "pos": "名詞 (n.)",
+      "ex": "After the final performance the director threw a party for the cast."
+    },
+    {
+      "id": "1798596399025",
+      "en": "integrate",
+      "zh": "整合、融入",
+      "pos": "動詞 (v.)",
+      "ex": "in-（不）＋ teg（觸碰，同 contact 接觸）＋ -rate（動詞字尾）把零散的東西結合成一個完整體We plan to integrate the new software into our existing system.（我們計畫將新軟體整合進現有系統中。）"
+    },
+    {
+      "id": "1798596353536",
+      "en": "innovative",
+      "zh": "創新的、革新的",
+      "pos": "形容詞 (adj.)",
+      "ex": "in-（往內、進入）＋ nov（新的，同 novel 新奇的／小說、renovate 翻新）The award recognizes companies that develop innovative solutions."
+    },
+    {
+      "id": "1798596315369",
+      "en": "resistance",
+      "zh": "抗拒、抵制；阻力",
+      "pos": "動詞 (v.)",
+      "ex": "re-（反、往回）＋ sist（站立，同 assist 協助、insist 堅持）There was strong resistance to the new remote work policy."
+    },
+    {
+      "id": "1798596272536",
+      "en": "press release",
+      "zh": "新聞稿",
+      "pos": "名詞 (n.)",
+      "ex": "press：原本指「壓印」（印刷機把字壓在紙上），後來引申為印刷界、新聞媒體"
+    },
+    {
       "id": "1798594285176",
       "en": "appear",
       "zh": "出現、顯現；似乎、看起來",
       "pos": "動詞 (v.)",
-      "ex": "ap-（源自 ad-）朝向、往……par（現身、被看見）"
+      "ex": "ap-（源自 ad-）朝向、往……par（現身、被看見）It appears that the shipment will be delayed due to bad weather."
     }
   ],
   "xp": 0,
