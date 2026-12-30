@@ -107,4 +107,760 @@
         <span class="text-2xl">⚡</span>
         <span class="font-black text-xl tracking-tight text-[#58cc02]">Word Blitz</span>
       </div>
-      <div class="flex items-center gap-
+      <div class="flex items-center gap-4 text-sm sm:text-base font-extrabold">
+        <div class="flex items-center gap-1 text-orange-500" title="連勝次數">
+          <span>🔥</span><span id="stat-streak">0</span>
+        </div>
+        <div class="flex items-center gap-1 text-amber-500" title="總經驗值">
+          <span>💎</span><span id="stat-xp">0</span> XP
+        </div>
+        <div class="flex items-center gap-1 text-rose-500" title="愛心生命值">
+          <span>❤️</span><span id="stat-hearts">5</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 導覽切換 -->
+  <nav class="max-w-3xl w-full mx-auto px-4 pt-4">
+    <div class="flex bg-gray-200/70 p-1 rounded-2xl gap-1">
+      <button onclick="switchTab('play')" id="tab-play" class="flex-1 py-2.5 rounded-xl font-extrabold text-sm sm:text-base transition bg-white text-[#1cb0f6] shadow-sm">
+        🎮 開始挑戰
+      </button>
+      <button onclick="switchTab('vocab')" id="tab-vocab" class="flex-1 py-2.5 rounded-xl font-extrabold text-sm sm:text-base transition text-gray-500 hover:text-gray-700">
+        📚 單字庫與同步 (<span id="word-count">0</span>)
+      </button>
+    </div>
+  </nav>
+
+  <!-- 主內容區 -->
+  <main class="max-w-3xl w-full mx-auto px-4 py-6 flex-1 flex flex-col">
+
+    <!-- ===== 挑戰模式區塊 ===== -->
+    <section id="view-play" class="flex-1 flex flex-col">
+      <!-- 遊戲大廳 / 準備畫面 -->
+      <div id="quiz-lobby" class="bg-white rounded-3xl border-2 border-gray-200 p-8 text-center shadow-sm my-auto">
+        <div class="text-6xl mb-4" id="lobby-emoji">🦉</div>
+        <h1 class="text-2xl sm:text-3xl font-black text-gray-800 mb-2">準備好刷單字了嗎？</h1>
+        <p class="text-gray-500 font-semibold mb-6">答對連續加分、音效升調、彩帶爆發！支援鍵盤數字鍵 <kbd class="px-1.5 py-0.5 bg-gray-100 border rounded text-xs">1</kbd>~<kbd class="px-1.5 py-0.5 bg-gray-100 border rounded text-xs">4</kbd> 與 <kbd class="px-1.5 py-0.5 bg-gray-100 border rounded text-xs">Enter</kbd>。</p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button onclick="startQuiz()" class="btn-3d btn-green px-8 py-4 rounded-2xl text-lg font-black uppercase tracking-wide">
+            🚀 開始 10 題挑戰
+          </button>
+          <button onclick="refillHearts()" class="btn-3d btn-white px-6 py-4 rounded-2xl text-base font-extrabold text-rose-500">
+            ❤️ 補滿愛心
+          </button>
+        </div>
+        <p id="lobby-warn" class="text-rose-500 font-bold text-sm mt-4 hidden"></p>
+      </div>
+
+      <!-- 進行中題目畫面 -->
+      <div id="quiz-active" class="hidden flex-1 flex flex-col">
+        <!-- 進度條 -->
+        <div class="flex items-center gap-3 mb-6">
+          <button onclick="quitQuiz()" class="text-gray-400 hover:text-gray-600 font-black text-xl px-2">✕</button>
+          <div class="flex-1 h-4 bg-gray-200 rounded-full overflow-hidden">
+            <div id="quiz-progress" class="h-full bg-[#58cc02] rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <span id="quiz-counter" class="text-sm font-black text-gray-500">1/10</span>
+        </div>
+
+        <!-- 題目卡片 -->
+        <div id="question-card" class="bg-white rounded-3xl border-2 border-gray-200 p-6 sm:p-8 shadow-sm mb-6">
+          <div class="flex items-center justify-between mb-3">
+            <span id="question-badge" class="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-sky-100 text-[#1cb0f6]">英翻中</span>
+            <button onclick="speakCurrentWord()" class="btn-3d btn-white w-10 h-10 rounded-xl flex items-center justify-center text-lg" title="播放發音">
+              🔊
+            </button>
+          </div>
+          <div class="flex items-center gap-4">
+            <div id="mascot" class="text-5xl transition-transform">🤖</div>
+            <div>
+              <h2 id="question-word" class="text-3xl sm:text-4xl font-black text-gray-800 break-words">Word</h2>
+              <p id="question-hint" class="text-gray-400 font-bold text-sm mt-1"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 選項按鈕 -->
+        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6"></div>
+
+        <!-- 底部確認 / 回饋列 -->
+        <div id="feedback-bar" class="mt-auto rounded-3xl p-4 sm:p-5 border-2 border-transparent transition-all">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div id="feedback-text" class="font-black text-lg text-center sm:text-left"></div>
+            <button id="action-btn" onclick="handleActionClick()" disabled class="btn-3d btn-green w-full sm:w-auto px-10 py-3.5 rounded-2xl text-base font-black disabled:opacity-40 disabled:cursor-not-allowed">
+              檢查答案
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 結算畫面 -->
+      <div id="quiz-result" class="hidden bg-white rounded-3xl border-2 border-gray-200 p-8 text-center shadow-sm my-auto">
+        <div class="text-6xl mb-3">🏆</div>
+        <h2 class="text-3xl font-black text-gray-800 mb-2" id="result-title">挑戰完成！</h2>
+        <p class="text-gray-500 font-bold mb-6" id="result-subtitle">太棒了，繼續保持！</p>
+        <div class="grid grid-cols-3 gap-3 max-w-md mx-auto mb-8">
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-amber-600">獲得 XP</div>
+            <div class="text-2xl font-black text-amber-500" id="res-xp">+0</div>
+          </div>
+          <div class="bg-green-50 border-2 border-green-200 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-green-600">答對題數</div>
+            <div class="text-2xl font-black text-[#58cc02]" id="res-acc">0/0</div>
+          </div>
+          <div class="bg-orange-50 border-2 border-orange-200 rounded-2xl p-3">
+            <div class="text-xs font-extrabold text-orange-600">最高連勝</div>
+            <div class="text-2xl font-black text-orange-500" id="res-streak">0</div>
+          </div>
+        </div>
+        <button onclick="startQuiz()" class="btn-3d btn-green px-8 py-4 rounded-2xl text-lg font-black">
+          🔁 再來一局
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== 單字庫與 GitHub 同步區塊 ===== -->
+    <section id="view-vocab" class="hidden space-y-5 pb-10">
+
+      <!-- GitHub 雲端同步設定 (免匯出) -->
+      <div class="bg-white rounded-3xl border-2 border-gray-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between cursor-pointer" onclick="toggleSyncPanel()">
+          <h3 class="font-black text-gray-800 flex items-center gap-2">
+            <span>☁️</span> GitHub 雲端同步設定 (免匯出)
+          </h3>
+          <span id="sync-toggle-label" class="text-sm font-extrabold text-[#1cb0f6]">收合 ▲</span>
+        </div>
+
+        <div id="sync-panel" class="mt-4 space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1">GitHub 使用者名稱 (Owner)：</label>
+            <input id="gh-owner" type="text" value="Yanyu383" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-[#1cb0f6] outline-none font-bold text-sm" oninput="saveSyncConfig()" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1">Repository 名稱 (Repo)：</label>
+            <input id="gh-repo" type="text" value="word-blitz" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-[#1cb0f6] outline-none font-bold text-sm" oninput="saveSyncConfig()" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1">檔案路徑 (Path)：</label>
+            <input id="gh-path" type="text" value="vocab.json" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-[#1cb0f6] outline-none font-bold text-sm" oninput="saveSyncConfig()" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-500 mb-1">GitHub Personal Access Token (PAT)：</label>
+            <input id="gh-token" type="password" placeholder="貼上你的 GitHub PAT (僅儲存在本機瀏覽器)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-[#1cb0f6] outline-none font-bold text-sm" oninput="saveSyncConfig()" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <button onclick="pushToGitHub()" id="btn-push" class="btn-3d btn-purple py-3 rounded-xl font-black text-sm flex items-center justify-center gap-2">
+              ☁️ 推送至 GitHub
+            </button>
+            <button onclick="pullFromGitHub()" id="btn-pull" class="btn-3d btn-blue py-3 rounded-xl font-black text-sm flex items-center justify-center gap-2">
+              ☁️ 從 GitHub 載入
+            </button>
+          </div>
+          <p id="sync-status" class="text-xs font-bold text-center text-gray-500 min-h-[1rem]"></p>
+        </div>
+      </div>
+
+      <!-- 新增單字表單 -->
+      <div class="bg-white rounded-3xl border-2 border-gray-200 p-5 shadow-sm">
+        <h3 class="font-black text-gray-800 mb-3">➕ 新增單字</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <input id="input-en" type="text" placeholder="英文單字 (例: resilient)" class="px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-[#58cc02] outline-none font-bold text-sm" />
+          <input id="input-zh" type="text" placeholder="中文意思 (例: 有韌性的)" class="px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-[#58cc02] outline-none font-bold text-sm" />
+          <input id="input-pos" type="text" placeholder="詞性 (選填，例: adj.)" class="px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-[#58cc02] outline-none font-bold text-sm" />
+          <input id="input-ex" type="text" placeholder="例句 (選填)" class="px-3.5 py-2.5 rounded-xl border-2 border-gray-200 focus:border-[#58cc02] outline-none font-bold text-sm" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="addWord()" class="btn-3d btn-green px-6 py-2.5 rounded-xl font-black text-sm">加入單字庫</button>
+          <button onclick="toggleBatchImport()" class="btn-3d btn-white px-4 py-2.5 rounded-xl font-extrabold text-sm">📋 批次匯入</button>
+        </div>
+
+        <!-- 批次匯入區 -->
+        <div id="batch-area" class="hidden mt-4 pt-4 border-t-2 border-gray-100">
+          <p class="text-xs font-bold text-gray-500 mb-2">每行一組，用逗號或 Tab 分隔：<code>英文, 中文</code></p>
+          <textarea id="batch-text" rows="4" placeholder="benchmark, 基準&#10;leverage, 善用；槓桿" class="w-full p-3 rounded-xl border-2 border-gray-200 focus:border-[#1cb0f6] outline-none text-sm font-semibold mb-2"></textarea>
+          <button onclick="importBatchWords()" class="btn-3d btn-blue px-5 py-2 rounded-xl font-black text-sm">確認匯入</button>
+        </div>
+      </div>
+
+      <!-- 單字列表 -->
+      <div class="bg-white rounded-3xl border-2 border-gray-200 p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-black text-gray-800">📖 我的單字清單</h3>
+          <button onclick="resetDefaultWords()" class="text-xs font-bold text-gray-400 hover:text-gray-600">重設預設範例</button>
+        </div>
+        <div id="vocab-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ===== 預設單字 =====
+    const DEFAULT_WORDS = [
+      { id: '1', en: 'resilient', zh: '有韌性的；能迅速恢復的', pos: 'adj.', ex: 'She is resilient in the face of challenges.' },
+      { id: '2', en: 'negotiate', zh: '談判；協商', pos: 'v.', ex: 'We need to negotiate a better contract.' },
+      { id: '3', en: 'benchmark', zh: '基準；標竿', pos: 'n.', ex: 'This report sets a new benchmark for quality.' },
+      { id: '4', en: 'streamline', zh: '精簡；使現代化有效率', pos: 'v.', ex: 'We streamlined the workflow to save time.' },
+      { id: '5', en: 'inventory', zh: '庫存；盤點', pos: 'n.', ex: 'The store checks its inventory every week.' },
+      { id: '6', en: 'allocate', zh: '分配；撥出', pos: 'v.', ex: 'We should allocate more budget to marketing.' },
+      { id: '7', en: 'feasible', zh: '可行的', pos: 'adj.', ex: 'That plan sounds completely feasible.' },
+      { id: '8', en: 'milestone', zh: '里程碑', pos: 'n.', ex: 'Launching the app was a huge milestone.' }
+    ];
+
+    const STORAGE_KEY = 'word_blitz_data_v1';
+    const SYNC_KEY = 'word_blitz_gh_sync_v1';
+
+    let appData = {
+      words: [...DEFAULT_WORDS],
+      xp: 0,
+      streak: 0,
+      hearts: 5
+    };
+
+    // ===== Web Audio API 合成音效 =====
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      return audioCtx;
+    }
+
+    function playCorrectSound(streakCount) {
+      const ctx = getAudioCtx();
+      const baseFreq = Math.min(523.25 + streakCount * 35, 987.77); // 隨連勝提高音調
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(baseFreq, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.25, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.25, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.3);
+    }
+
+    function playWrongSound() {
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(190, ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(135, ctx.currentTime + 0.25);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.32);
+    }
+
+    function spawnXpFloat(text) {
+      const el = document.createElement('div');
+      el.className = 'xp-float';
+      el.textContent = text;
+      el.style.left = (window.innerWidth / 2 - 30) + 'px';
+      el.style.top = (window.innerHeight / 2 - 40) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    // ===== 初始化與資料儲存 =====
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.words)) appData = { ...appData, ...parsed };
+        } catch (e) {}
+      }
+      updateHeaderStats();
+      renderVocabList();
+      loadSyncConfig();
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      updateHeaderStats();
+      renderVocabList();
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('stat-xp').textContent = appData.xp;
+      document.getElementById('stat-streak').textContent = appData.streak;
+      document.getElementById('stat-hearts').textContent = appData.hearts;
+      document.getElementById('word-count').textContent = appData.words.length;
+    }
+
+    // ===== 分頁切換 =====
+    function switchTab(tab) {
+      const isPlay = tab === 'play';
+      document.getElementById('view-play').classList.toggle('hidden', !isPlay);
+      document.getElementById('view-vocab').classList.toggle('hidden', isPlay);
+      document.getElementById('tab-play').className = isPlay
+        ? 'flex-1 py-2.5 rounded-xl font-extrabold text-sm sm:text-base transition bg-white text-[#1cb0f6] shadow-sm'
+        : 'flex-1 py-2.5 rounded-xl font-extrabold text-sm sm:text-base transition text-gray-500 hover:text-gray-700';
+      document.getElementById('tab-vocab').className = !isPlay
+        ? 'flex-1 py-2.5 rounded-xl font-extrabold text-sm sm:text-base transition bg-white text-[#1cb0f6] shadow-sm'
+        : 'flex-1 py-2.5 rounded-xl font-extrabold text-sm sm:text-base transition text-gray-500 hover:text-gray-700';
+    }
+
+    // ===== 單字庫管理 =====
+    function renderVocabList() {
+      const list = document.getElementById('vocab-list');
+      if (appData.words.length === 0) {
+        list.innerHTML = '<p class="text-center text-gray-400 font-bold py-6">目前沒有單字，快新增幾個吧！</p>';
+        return;
+      }
+      list.innerHTML = appData.words.map(w => `
+        <div class="flex items-start justify-between gap-3 p-3 rounded-2xl border-2 border-gray-100 hover:border-gray-200 transition">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-black text-gray-800 text-base">${escapeHtml(w.en)}</span>
+              ${w.pos ? `<span class="text-xs font-bold px-2 py-0.5 rounded bg-gray-100 text-gray-500">${escapeHtml(w.pos)}</span>` : ''}
+              <button onclick="speakText('${escapeJs(w.en)}')" class="text-sm hover:scale-110 transition">🔊</button>
+            </div>
+            <div class="text-sm font-bold text-[#1cb0f6]">${escapeHtml(w.zh)}</div>
+            ${w.ex ? `<div class="text-xs text-gray-400 mt-0.5 italic">${escapeHtml(w.ex)}</div>` : ''}
+          </div>
+          <button onclick="deleteWord('${w.id}')" class="text-gray-300 hover:text-rose-500 font-black px-2 py-1" title="刪除">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addWord() {
+      const en = document.getElementById('input-en').value.trim();
+      const zh = document.getElementById('input-zh').value.trim();
+      const pos = document.getElementById('input-pos').value.trim();
+      const ex = document.getElementById('input-ex').value.trim();
+      if (!en || !zh) return alert('請至少輸入「英文單字」與「中文意思」');
+
+      appData.words.unshift({ id: Date.now().toString(), en, zh, pos, ex });
+      document.getElementById('input-en').value = '';
+      document.getElementById('input-zh').value = '';
+      document.getElementById('input-pos').value = '';
+      document.getElementById('input-ex').value = '';
+      saveData();
+    }
+
+    function deleteWord(id) {
+      appData.words = appData.words.filter(w => w.id !== id);
+      saveData();
+    }
+
+    function toggleBatchImport() {
+      document.getElementById('batch-area').classList.toggle('hidden');
+    }
+
+    function importBatchWords() {
+      const text = document.getElementById('batch-text').value.trim();
+      if (!text) return;
+      const lines = text.split('\n');
+      let count = 0;
+      lines.forEach((line, idx) => {
+        const parts = line.split(/[\t,，]/).map(s => s.trim()).filter(Boolean);
+        if (parts.length >= 2) {
+          appData.words.unshift({
+            id: (Date.now() + idx).toString(),
+            en: parts[0],
+            zh: parts[1],
+            pos: parts[2] || '',
+            ex: parts[3] || ''
+          });
+          count++;
+        }
+      });
+      document.getElementById('batch-text').value = '';
+      document.getElementById('batch-area').classList.add('hidden');
+      saveData();
+      alert(`成功匯入 ${count} 個單字！`);
+    }
+
+    function resetDefaultWords() {
+      if (confirm('確定要將單字庫重設為預設 8 個範例單字嗎？')) {
+        appData.words = [...DEFAULT_WORDS];
+        saveData();
+      }
+    }
+
+    // ===== 語音發音 (TTS) =====
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrentWord() {
+      if (currentQuiz && currentQuiz.questions[currentQuiz.index]) {
+        speakText(currentQuiz.questions[currentQuiz.index].word.en);
+      }
+    }
+
+    // ===== 選擇題挑戰邏輯 =====
+    let currentQuiz = null;
+    let selectedOptionIndex = null;
+    let questionChecked = false;
+
+    function refillHearts() {
+      appData.hearts = 5;
+      saveData();
+      document.getElementById('lobby-warn').classList.add('hidden');
+      confetti({ particleCount: 40, spread: 50, origin: { y: 0.7 } });
+    }
+
+    function startQuiz() {
+      const warn = document.getElementById('lobby-warn');
+      if (appData.words.length < 4) {
+        warn.textContent = '請先在「單字庫」新增至少 4 個單字才能開始選擇題挑戰！';
+        warn.classList.remove('hidden');
+        return;
+      }
+      if (appData.hearts <= 0) {
+        warn.textContent = '愛心用完囉！請先點擊「補滿愛心」再繼續挑戰。';
+        warn.classList.remove('hidden');
+        return;
+      }
+      warn.classList.add('hidden');
+
+      const pool = shuffle([...appData.words]).slice(0, Math.min(10, appData.words.length));
+      const questions = pool.map(word => {
+        const mode = Math.random() > 0.4 ? 'en-zh' : 'zh-en';
+        const distractors = shuffle(appData.words.filter(w => w.id !== word.id)).slice(0, 3);
+        const options = shuffle([word, ...distractors]);
+        return { word, mode, options };
+      });
+
+      currentQuiz = {
+        questions,
+        index: 0,
+        correctCount: 0,
+        sessionXp: 0,
+        bestStreak: 0,
+        localStreak: 0
+      };
+
+      document.getElementById('quiz-lobby').classList.add('hidden');
+      document.getElementById('quiz-result').classList.add('hidden');
+      document.getElementById('quiz-active').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function quitQuiz() {
+      currentQuiz = null;
+      document.getElementById('quiz-active').classList.add('hidden');
+      document.getElementById('quiz-lobby').classList.remove('hidden');
+    }
+
+    function renderQuestion() {
+      const q = currentQuiz.questions[currentQuiz.index];
+      selectedOptionIndex = null;
+      questionChecked = false;
+
+      const progress = (currentQuiz.index / currentQuiz.questions.length) * 100;
+      document.getElementById('quiz-progress').style.width = `${progress}%`;
+      document.getElementById('quiz-counter').textContent = `${currentQuiz.index + 1}/${currentQuiz.questions.length}`;
+      document.getElementById('question-badge').textContent = q.mode === 'en-zh' ? '英翻中' : '中翻英';
+      document.getElementById('question-word').textContent = q.mode === 'en-zh' ? q.word.en : q.word.zh;
+      document.getElementById('question-hint').textContent = q.word.pos ? `詞性：${q.word.pos}` : '';
+      document.getElementById('mascot').textContent = '🤖';
+
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = q.options.map((opt, idx) => `
+        <button onclick="selectOption(${idx})" id="opt-${idx}" class="btn-3d btn-white p-4 rounded-2xl text-left font-extrabold text-base flex items-center gap-3">
+          <span class="w-7 h-7 rounded-lg border-2 border-gray-200 flex items-center justify-center text-xs font-black text-gray-400 shrink-0">${idx + 1}</span>
+          <span class="break-words">${escapeHtml(q.mode === 'en-zh' ? opt.zh : opt.en)}</span>
+        </button>
+      `).join('');
+
+      const bar = document.getElementById('feedback-bar');
+      bar.className = 'mt-auto rounded-3xl p-4 sm:p-5 border-2 border-transparent transition-all';
+      document.getElementById('feedback-text').textContent = '';
+
+      const btn = document.getElementById('action-btn');
+      btn.textContent = '檢查答案';
+      btn.disabled = true;
+      btn.className = 'btn-3d btn-green w-full sm:w-auto px-10 py-3.5 rounded-2xl text-base font-black disabled:opacity-40 disabled:cursor-not-allowed';
+
+      if (q.mode === 'en-zh') speakText(q.word.en);
+    }
+
+    function selectOption(idx) {
+      if (questionChecked) return;
+      selectedOptionIndex = idx;
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`opt-${i}`);
+        if (!el) continue;
+        el.className = i === idx
+          ? 'btn-3d btn-selected p-4 rounded-2xl text-left font-extrabold text-base flex items-center gap-3'
+          : 'btn-3d btn-white p-4 rounded-2xl text-left font-extrabold text-base flex items-center gap-3';
+      }
+      document.getElementById('action-btn').disabled = false;
+    }
+
+    function handleActionClick() {
+      if (!questionChecked) {
+        checkAnswer();
+      } else {
+        nextQuestion();
+      }
+    }
+
+    function checkAnswer() {
+      if (selectedOptionIndex === null) return;
+      questionChecked = true;
+      const q = currentQuiz.questions[currentQuiz.index];
+      const chosen = q.options[selectedOptionIndex];
+      const isCorrect = chosen.id === q.word.id;
+
+      const bar = document.getElementById('feedback-bar');
+      const feedback = document.getElementById('feedback-text');
+      const actionBtn = document.getElementById('action-btn');
+      const mascot = document.getElementById('mascot');
+
+      q.options.forEach((opt, i) => {
+        const el = document.getElementById(`opt-${i}`);
+        if (opt.id === q.word.id) el.classList.add('btn-correct');
+        else if (i === selectedOptionIndex && !isCorrect) el.classList.add('btn-wrong');
+      });
+
+      if (isCorrect) {
+        appData.streak++;
+        currentQuiz.localStreak++;
+        currentQuiz.bestStreak = Math.max(currentQuiz.bestStreak, currentQuiz.localStreak);
+        currentQuiz.correctCount++;
+        const gained = 10 + Math.min(currentQuiz.localStreak * 2, 10);
+        appData.xp += gained;
+        currentQuiz.sessionXp += gained;
+
+        playCorrectSound(currentQuiz.localStreak);
+        spawnXpFloat(`+${gained} XP`);
+        confetti({
+          particleCount: Math.min(45 + currentQuiz.localStreak * 15, 130),
+          spread: 70,
+          origin: { y: 0.65 }
+        });
+
+        mascot.textContent = currentQuiz.localStreak >= 3 ? '🤩' : '😄';
+        bar.className = 'mt-auto rounded-3xl p-4 sm:p-5 border-2 border-[#58cc02] bg-[#d7ffb8] transition-all';
+        feedback.className = 'font-black text-lg text-[#46a302]';
+        feedback.textContent = currentQuiz.localStreak >= 3
+          ? `🔥 太神啦！${currentQuiz.localStreak} 連勝！`
+          : '🎉 答對了！繼續保持！';
+        actionBtn.className = 'btn-3d btn-green w-full sm:w-auto px-10 py-3.5 rounded-2xl text-base font-black';
+      } else {
+        appData.streak = 0;
+        currentQuiz.localStreak = 0;
+        appData.hearts = Math.max(0, appData.hearts - 1);
+
+        playWrongSound();
+        const card = document.getElementById('question-card');
+        card.classList.remove('animate-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-shake');
+
+        mascot.textContent = '😵';
+        bar.className = 'mt-auto rounded-3xl p-4 sm:p-5 border-2 border-[#ff4b4b] bg-[#ffdfe0] transition-all';
+        feedback.className = 'font-black text-base sm:text-lg text-[#ea2b2b]';
+        const correctAns = q.mode === 'en-zh' ? q.word.zh : q.word.en;
+        feedback.textContent = `正確答案：${correctAns}`;
+        actionBtn.className = 'btn-3d bg-[#ff4b4b] text-white shadow-[0_4px_0_0_#ea2b2b] w-full sm:w-auto px-10 py-3.5 rounded-2xl text-base font-black';
+      }
+
+      actionBtn.textContent = (currentQuiz.index + 1 >= currentQuiz.questions.length || appData.hearts === 0)
+        ? '查看結算'
+        : '下一題';
+      saveData();
+    }
+
+    function nextQuestion() {
+      if (currentQuiz.index + 1 >= currentQuiz.questions.length || appData.hearts === 0) {
+        showResult();
+        return;
+      }
+      currentQuiz.index++;
+      renderQuestion();
+    }
+
+    function showResult() {
+      document.getElementById('quiz-active').classList.add('hidden');
+      document.getElementById('quiz-result').classList.remove('hidden');
+      document.getElementById('res-xp').textContent = `+${currentQuiz.sessionXp}`;
+      document.getElementById('res-acc').textContent = `${currentQuiz.correctCount}/${currentQuiz.questions.length}`;
+      document.getElementById('res-streak').textContent = currentQuiz.bestStreak;
+      if (appData.hearts === 0) {
+        document.getElementById('result-title').textContent = '愛心用光了！';
+        document.getElementById('result-subtitle').textContent = '休息一下或補滿愛心再戰。';
+      } else {
+        document.getElementById('result-title').textContent = '挑戰完成！';
+        document.getElementById('result-subtitle').textContent = '手感超燙，今天的進度達成！';
+        confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
+      }
+    }
+
+    // 鍵盤快捷鍵支援 (1-4, Enter)
+    document.addEventListener('keydown', (e) => {
+      if (!currentQuiz || document.getElementById('quiz-active').classList.contains('hidden')) return;
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        if (idx < currentQuiz.questions[currentQuiz.index].options.length) selectOption(idx);
+      } else if (e.key === 'Enter' && !document.getElementById('action-btn').disabled) {
+        handleActionClick();
+      }
+    });
+
+    // ===== GitHub 雲端同步 (REST API) =====
+    function toggleSyncPanel() {
+      const panel = document.getElementById('sync-panel');
+      const label = document.getElementById('sync-toggle-label');
+      const hidden = panel.classList.toggle('hidden');
+      label.textContent = hidden ? '展開 ▼' : '收合 ▲';
+    }
+
+    function saveSyncConfig() {
+      const cfg = {
+        owner: document.getElementById('gh-owner').value.trim(),
+        repo: document.getElementById('gh-repo').value.trim(),
+        path: document.getElementById('gh-path').value.trim(),
+        token: document.getElementById('gh-token').value.trim()
+      };
+      localStorage.setItem(SYNC_KEY, JSON.stringify(cfg));
+    }
+
+    function loadSyncConfig() {
+      const raw = localStorage.getItem(SYNC_KEY);
+      if (!raw) return;
+      try {
+        const cfg = JSON.parse(raw);
+        if (cfg.owner) document.getElementById('gh-owner').value = cfg.owner;
+        if (cfg.repo) document.getElementById('gh-repo').value = cfg.repo;
+        if (cfg.path) document.getElementById('gh-path').value = cfg.path;
+        if (cfg.token) document.getElementById('gh-token').value = cfg.token;
+      } catch (e) {}
+    }
+
+    function setSyncStatus(msg, isError = false) {
+      const el = document.getElementById('sync-status');
+      el.textContent = msg;
+      el.className = `text-xs font-bold text-center min-h-[1rem] ${isError ? 'text-rose-500' : 'text-[#46a302]'}`;
+    }
+
+    function utf8ToBase64(str) {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+    function base64ToUtf8(b64) {
+      return decodeURIComponent(escape(atob(b64.replace(/\s/g, ''))));
+    }
+
+    async function pushToGitHub() {
+      saveSyncConfig();
+      const owner = document.getElementById('gh-owner').value.trim();
+      const repo = document.getElementById('gh-repo').value.trim();
+      const path = document.getElementById('gh-path').value.trim();
+      const token = document.getElementById('gh-token').value.trim();
+
+      if (!owner || !repo || !path || !token) {
+        return setSyncStatus('請填寫完整的 Owner、Repo、Path 與 PAT。', true);
+      }
+
+      const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      setSyncStatus('正在推送至 GitHub...');
+      try {
+        let sha = undefined;
+        const getRes = await fetch(url, { headers });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        }
+
+        const payload = {
+          message: `Sync vocab data (${new Date().toLocaleString('zh-TW')})`,
+          content: utf8ToBase64(JSON.stringify(appData, null, 2)),
+          ...(sha ? { sha } : {})
+        };
+
+        const putRes = await fetch(url, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        if (!putRes.ok) {
+          const err = await putRes.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${putRes.status}`);
+        }
+        setSyncStatus('✅ 已成功推送至 GitHub！');
+      } catch (e) {
+        setSyncStatus(`❌ 推送失敗：${e.message}`, true);
+      }
+    }
+
+    async function pullFromGitHub() {
+      saveSyncConfig();
+      const owner = document.getElementById('gh-owner').value.trim();
+      const repo = document.getElementById('gh-repo').value.trim();
+      const path = document.getElementById('gh-path').value.trim();
+      const token = document.getElementById('gh-token').value.trim();
+
+      if (!owner || !repo || !path || !token) {
+        return setSyncStatus('請填寫完整的 Owner、Repo、Path 與 PAT。', true);
+      }
+
+      const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+      setSyncStatus('正在從 GitHub 載入...');
+      try {
+        const res = await fetch(url, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json'
+          }
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.message || `HTTP ${res.status}`);
+        }
+        const fileData = await res.json();
+        const decoded = JSON.parse(base64ToUtf8(fileData.content));
+        if (!Array.isArray(decoded.words)) throw new Error('JSON 格式不正確');
+
+        appData = { ...appData, ...decoded };
+        saveData();
+        setSyncStatus(`✅ 已載入 ${appData.words.length} 個單字與最新進度！`);
+      } catch (e) {
+        setSyncStatus(`❌ 載入失敗：${e.message}`, true);
+      }
+    }
+
+    // ===== 工具函式 =====
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+    function escapeJs(str) {
+      return String(str).replace(/['\\]/g, '\\$&');
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
