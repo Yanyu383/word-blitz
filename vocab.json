@@ -1,6 +1,27 @@
 {
   "words": [
     {
+      "id": "1798661289830",
+      "en": "In person",
+      "zh": "親自地",
+      "pos": "片語 (phr.)",
+      "ex": "不是派代表、不是寫信、不是打電話或視訊，而是「本人真的走到現場（in + person）」去把事情辦好或跟對方見面。"
+    },
+    {
+      "id": "1798661213847",
+      "en": "in bulk",
+      "zh": "大量地",
+      "pos": "片語 (phr.)",
+      "ex": "bulk 源自古諾爾斯語 bulki（原意為「貨船的貨艙、船體裝載的大量貨物」"
+    },
+    {
+      "id": "1798660703762",
+      "en": "Tardy",
+      "zh": "遲到的",
+      "pos": "形容詞 (adj.)",
+      "ex": "tardy 源自拉丁語 tardus（意為「緩慢的、遲緩的、晚的」）"
+    },
+    {
       "id": "1798596762958",
       "en": "mayor",
       "zh": "市長",
@@ -85,7 +106,7 @@
       "ex": "ap-（源自 ad-）朝向、往……par（現身、被看見）It appears that the shipment will be delayed due to bad weather."
     }
   ],
-  "xp": 0,
-  "streak": 0,
+  "xp": 360,
+  "streak": 20,
   "hearts": 5
 }
